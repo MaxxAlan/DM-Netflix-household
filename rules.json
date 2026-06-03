@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.netflix.com/browse"
+      }
+    },
+    "condition": {
+      "urlFilter": "*netflix.com/HouseholdSettings*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.netflix.com/browse"
+      }
+    },
+    "condition": {
+      "urlFilter": "*netflix.com/account/household*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.netflix.com/browse"
+      }
+    },
+    "condition": {
+      "urlFilter": "*netflix.com/account/extra-member*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.netflix.com/browse"
+      }
+    },
+    "condition": {
+      "urlFilter": "*netflix.com/account/member-verification*",
+      "resourceTypes": ["main_frame"]
+    }
+  }
+]
