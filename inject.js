@@ -9,190 +9,72 @@
   }
 
   // ──────────────────────────────────────────────
-  // Extended list of household verification keys to intercept
+  // Household verification bypass logic
+  // Intercept and block/strip GraphQL and CLCS requests that check household status
   // ──────────────────────────────────────────────
-  const HOUSEHOLD_KEYS = new Set([
-    // Original keys
-    'verifyHousehold',
-    'isHouseholdVerified',
-    'householdState',
-    'familyVerification',
-    // Expanded keys from Netflix API patterns
-    'householdStatus',
-    'householdVerification',
-    'memberVerification',
-    'locationVerification',
-    'accessVerification',
-    'isExtraMember',
-    'extraMemberState',
-    'extraMemberStatus',
-    'clcsStatus',
-    'clcsState',
-    'clcsVerification',
-    'householdToken',
-    'verificationStatus',
-    'membershipVerification',
-    'isLocationVerified',
-    'locationState',
-    'householdCheck',
-    'householdGate',
-    'watchTemporarily',
-    'temporaryAccess'
-  ]);
+  const HOUSEHOLD_MARKERS = [
+    'household',
+    'in-home',
+    'inhome',
+    'setlocationcontext',
+    'householdstatus',
+    'updatememberstate',
+    'memberstatus',
+    'verifyhousehold',
+    'ishouseholdverified',
+    'familyverification',
+    'locationverification',
+    'memberverification'
+  ];
 
-  // Keys to clean from request bodies (outgoing)
-  const REQUEST_STRIP_KEYS = new Set([
-    'householdToken',
-    'verificationId',
-    'verificationToken',
-    'householdVerificationToken',
-    'clcsToken',
-    'locationToken',
-    'memberVerificationToken',
-    'extraMemberToken'
-  ]);
-
-  // Targeted URL patterns — VERY specific household/verification endpoints only
-  // CRITICAL: Do NOT match pathEvaluator, shakti, or broad graphql — they handle playback!
-  function isTargetUrl(url) {
+  function shouldIntercept(url) {
     if (typeof url !== 'string') return false;
     const lower = url.toLowerCase();
-    return (
-      lower.includes('/household') ||
-      lower.includes('/clcs') ||
-      lower.includes('/extramember') ||
-      lower.includes('/locationverif') ||
-      lower.includes('/memberverification') ||
-      lower.includes('householdstatus') ||
-      lower.includes('verifyhousehold') ||
-      lower.includes('householdsettings')
-    );
+    // NEVER intercept shakti or pathevaluator - they are core playback APIs!
+    if (lower.includes('shakti') || lower.includes('pathevaluator')) {
+      return false;
+    }
+    return lower.includes('/graphql') || lower.includes('/clcs');
   }
 
-  // ──────────────────────────────────────────────
-  // Deep clean household keys from JSON response objects
-  // ──────────────────────────────────────────────
-  function cleanObject(obj, depth) {
-    if (!obj || typeof obj !== 'object') return false;
-    if (depth === undefined) depth = 0;
-    if (depth > 20) return false; // Prevent infinite recursion
-
-    let modified = false;
-
-    // Handle arrays
-    if (Array.isArray(obj)) {
-      for (let i = 0; i < obj.length; i++) {
-        if (obj[i] && typeof obj[i] === 'object') {
-          if (cleanObject(obj[i], depth + 1)) {
-            modified = true;
-          }
-        }
-      }
-      return modified;
-    }
-
-    for (const key in obj) {
-      if (!obj.hasOwnProperty(key)) continue;
-
-      if (HOUSEHOLD_KEYS.has(key)) {
-        log('Cleaning household key from response:', key);
-        const originalTypename = (obj[key] && typeof obj[key] === 'object') 
-          ? obj[key].__typename 
-          : undefined;
-
-        obj[key] = {
-          status: 'SUCCESS',
-          verified: true,
-          isVerified: true,
-          bypass: true,
-          allowed: true,
-          state: 'VERIFIED',
-          __typename: originalTypename || 'VerifyHouseholdResult'
-        };
-        modified = true;
-      } else if (typeof obj[key] === 'object' && obj[key] !== null) {
-        if (cleanObject(obj[key], depth + 1)) {
-          modified = true;
-        }
-      }
-    }
-
-    return modified;
-  }
-
-  // ──────────────────────────────────────────────
-  // Strip household tokens from outgoing request bodies
-  // ──────────────────────────────────────────────
-  function cleanRequestBody(body) {
-    if (!body || typeof body !== 'string') return body;
-    
-    try {
-      const json = JSON.parse(body);
-      let modified = false;
-
-      function stripKeys(obj) {
-        if (!obj || typeof obj !== 'object') return;
-        if (Array.isArray(obj)) {
-          obj.forEach(item => stripKeys(item));
-          return;
-        }
-        for (const key in obj) {
-          if (!obj.hasOwnProperty(key)) continue;
-          if (REQUEST_STRIP_KEYS.has(key)) {
-            log('Stripped household key from request body:', key);
-            delete obj[key];
-            modified = true;
-          } else if (typeof obj[key] === 'object') {
-            stripKeys(obj[key]);
-          }
-        }
-      }
-
-      stripKeys(json);
-      return modified ? JSON.stringify(json) : body;
-    } catch (e) {
-      return body;
-    }
+  function containsHouseholdData(text) {
+    if (!text) return false;
+    const lower = text.toLowerCase();
+    return HOUSEHOLD_MARKERS.some(marker => lower.includes(marker));
   }
 
   // ──────────────────────────────────────────────
   // 1. Intercept Fetch API — both request and response
   // ──────────────────────────────────────────────
   const originalFetch = window.fetch;
-  window.fetch = async function(...args) {
+  window.fetch = function(...args) {
     let url = args[0];
     if (typeof url === 'object' && url.url) url = url.url;
+    if (typeof url === 'object' && url.href) url = url.href;
     
-    const target = isTargetUrl(typeof url === 'string' ? url : '');
-    
-    if (target && isEnabled()) {
-      log('Intercepting Fetch request:', url);
-
-      // Clean request body if present
-      if (args[1] && args[1].body) {
-        args[1].body = cleanRequestBody(args[1].body);
+    if (shouldIntercept(url) && isEnabled()) {
+      const init = args[1];
+      const reqBody = (init && init.body) ? init.body : '';
+      
+      if (typeof reqBody === 'string' && containsHouseholdData(reqBody)) {
+        log('Blocked household fetch request (body match):', url);
+        return Promise.reject(new TypeError('Failed to fetch'));
       }
 
-      const response = await originalFetch.apply(this, args);
-      try {
-        const contentType = response.headers.get('content-type');
-        if (contentType && contentType.includes('application/json')) {
-          const responseClone = response.clone();
-          let json = await responseClone.json();
-
-          if (cleanObject(json)) {
-            log('Returning cleaned Fetch response body');
-            return new Response(JSON.stringify(json), {
-              status: response.status,
-              statusText: response.statusText,
-              headers: response.headers
+      return originalFetch.apply(this, args).then(response => {
+        const clone = response.clone();
+        return clone.text().then(body => {
+          if (containsHouseholdData(body)) {
+            log('Stripped household data from fetch response:', url);
+            return new Response('{"data":{}}', {
+              status: 200,
+              statusText: 'OK',
+              headers: { 'Content-Type': 'application/json' }
             });
           }
-        }
-      } catch (e) {
-        log('Error processing fetch response:', e);
-      }
-      return response;
+          return response;
+        }).catch(() => response);
+      });
     }
     return originalFetch.apply(this, args);
   };
@@ -202,49 +84,40 @@
   // ──────────────────────────────────────────────
   const originalOpen = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function(method, url) {
-    this._url = url;
+    this._url = typeof url === 'string' ? url : '';
+    this._body = '';
     return originalOpen.apply(this, arguments);
   };
 
   const originalSend = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.send = function(body) {
-    const target = this._url && isTargetUrl(this._url);
-    
-    if (target && isEnabled()) {
-      log('Intercepting XHR request:', this._url);
+    if (this._url && shouldIntercept(this._url) && isEnabled()) {
+      this._body = typeof body === 'string' ? body : '';
 
-      // Clean request body
-      if (body) {
-        body = cleanRequestBody(body);
+      if (containsHouseholdData(this._body)) {
+        log('Blocked household XHR request (body match):', this._url);
+        // Block the request by not sending it, or just fail/abort
+        return; 
       }
-      
-      const self = this;
-      
-      // Override responseText accessor on instance
-      let responseTextVal = '';
-      Object.defineProperty(self, 'responseText', {
-        get: function() {
-          return responseTextVal;
-        },
-        set: function(val) {
-          responseTextVal = val;
-        },
-        configurable: true
-      });
 
-      this.addEventListener('readystatechange', function() {
-        if (self.readyState === 4 && self.status === 200) {
-          try {
-            let json = JSON.parse(self.responseText);
-            if (cleanObject(json)) {
-              log('Injecting modified response text into XHR stream');
-              responseTextVal = JSON.stringify(json);
-            }
-          } catch (e) {
-            // Ignore parsing errors for non-JSON XHRs
+      const self = this;
+      const interceptor = function() {
+        try {
+          const respText = self.responseText || '';
+          if (containsHouseholdData(respText)) {
+            log('Stripped household data from XHR response:', self._url);
+            Object.defineProperty(self, 'responseText', {
+              value: '{"data":{}}', writable: true, configurable: true
+            });
+            Object.defineProperty(self, 'response', {
+              value: '{"data":{}}', writable: true, configurable: true
+            });
           }
+        } catch (e) {
+          // Ignore
         }
-      });
+      };
+      this.addEventListener('load', interceptor, { once: true, capture: true });
     }
     return originalSend.call(this, body);
   };
