@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Player DM Household Bypass Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="logo-area">
+        <span class="logo-icon">P</span>
+        <h1 class="logo-title">Bypass Pro</h1>
+      </div>
+      <div class="badge" id="status-badge">
+        <span class="dot pulse"></span>
+        <span class="text" id="status-text">ACTIVE</span>
+      </div>
+    </div>
+    
+    <!-- Tab Navigation -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="controls">Controls</button>
+      <button class="tab-btn" data-tab="cookies">Cookies</button>
+      <button class="tab-btn" data-tab="network">VPN/Proxy</button>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <!-- Tab 1: Controls -->
+    <div class="tab-content active" id="tab-controls">
+      <div class="body-content">
+        <div class="counter-container">
+          <span class="counter-label">BLOCKED MODALS</span>
+          <span class="counter-value" id="blocked-count">0</span>
+        </div>
+
+        <div class="control-row">
+          <div class="control-info">
+            <span class="control-label">Auto-Delete Modals</span>
+            <span class="control-desc">Deletes popups and restores scrolling</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="dom-toggle" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+
+        <div class="control-row">
+          <div class="control-info">
+            <span class="control-label">Intercept API / GraphQL</span>
+            <span class="control-desc">Cleans response data payloads</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="network-toggle" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+
+        <div class="control-row">
+          <div class="control-info">
+            <span class="control-label">Auto-Redirect on Block</span>
+            <span class="control-desc">Redirects to /unsupported when blocked</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="unsupported-toggle" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+
+        <button id="launch-unsupported-btn" class="secondary-btn" style="width: 100%; margin-top: 4px; font-weight: 700; border: 1px dashed var(--accent-color);">Launch Unsupported Mode</button>
+      </div>
+    </div>
+
+    <!-- Tab 2: Cookie Injector -->
+    <div class="tab-content" id="tab-cookies">
+      <div class="cookie-container">
+        <p class="section-desc">Paste session cookie JSON or click the buttons below to export or automatically inject cookies.</p>
+        <textarea id="cookie-input" placeholder='[{"name": "NetflixId", "value": "..."}, ...]' spellcheck="false"></textarea>
+        <div class="button-row">
+          <button id="inject-cookie-btn" class="primary-btn">Inject Session</button>
+          <button id="export-cookie-btn" class="secondary-btn">Export Session</button>
+        </div>
+        <div class="button-row" style="margin-top: 4px;">
+          <button id="clear-cookie-btn" class="secondary-btn" style="width: 100%;">Clear Player DM Cookies</button>
+        </div>
+        <p id="cookie-status" class="status-msg"></p>
+      </div>
+    </div>
+
+    <!-- Tab 3: VPN/Proxy Guide -->
+    <div class="tab-content" id="tab-network">
+      <div class="guide-container">
+        <div class="guide-item">
+          <h3 class="guide-title">Mesh VPN (Tailscale exit node)</h3>
+          <p class="guide-text">1. Setup Tailscale on a home PC connected to your family Wifi.<br>2. Enable it as an <b>Exit Node</b>.<br>3. Connect your current device to this exit node. Player DM will see you as home.</p>
+        </div>
+        <div class="guide-item">
+          <h3 class="guide-title">Residential Proxies</h3>
+          <p class="guide-text">Use residential proxy IP addresses provided by residential VPN proxy sellers. Regular commercial VPN IPs are blacklisted by Player DM.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="footer">
+      <p class="description">Player DM Bypass Tool • Pro Edition</p>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

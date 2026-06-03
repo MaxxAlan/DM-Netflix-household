@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Player DM Household Bypass Tool",
+  "version": "1.3",
+  "description": "Premium toolkit to remove Player DM household modals, intercept GraphQL checks, and inject cookies.",
+  "permissions": [
+    "storage",
+    "cookies",
+    "clipboardRead"
+  ],
+  "host_permissions": [
+    "*://*.netflix.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Player DM Household Bypass"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.netflix.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://*.netflix.com/*"
+      ],
+      "js": [
+        "inject.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}
