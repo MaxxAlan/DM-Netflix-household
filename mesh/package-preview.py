@@ -77,7 +77,8 @@ def main():
             archive(candidate, package)
             verify(candidate, digest(candidate.read_bytes()), target)
         sums = ''.join(f'{digest(p.read_bytes())}  {p.name}\n' for p in sorted(stage.glob('*.zip')))
-        (stage / 'SHA256SUMS').write_text(sums, encoding='ascii')
+        # Canonical LF bytes on every build platform, including Windows.
+        (stage / 'SHA256SUMS').write_bytes(sums.encode('ascii'))
         # Refuse an existing destination; no replacement of published builds.
         stage.rename(output)
     print(sums, end='')
