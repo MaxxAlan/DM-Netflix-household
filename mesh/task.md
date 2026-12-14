@@ -31,6 +31,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Add manual commit-bound release evidence gate and template; six synthetic Python unit tests executed successfully in Linux. No additional live acceptance claimed.
 - [x] Reject duplicate JSON keys and oversized evidence reports (128 KiB cap); 9/9 release gate tests passed locally. Evidence authenticity still requires human review.
 - [x] Re-run combined local regression against 22 SHA-matched inputs at 096055a; 65/65 checks and Go vet passed. See tests/regression-096055a.md. Backend unknown.
-- [ ] Independently review installer trust and add signed release distribution; finish browser, Windows and live tunnel acceptance.
+- [x] Add conservative Linux installer/uninstaller path preflight and exercise symlinked directories, symlinked binaries and shared-writable directories; full local regression 68/68, Go vet passed.
+- [ ] Independently review remaining installer trust and add signed release distribution; finish browser, Windows and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.

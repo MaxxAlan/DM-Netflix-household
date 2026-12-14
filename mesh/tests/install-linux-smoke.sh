@@ -56,3 +56,27 @@ bash "$src/uninstall-linux.sh"
 echo 'PASS uninstall preserves unrelated file'
 bash "$src/uninstall-linux.sh"
 echo 'PASS repeated uninstall'
+
+# A symlinked managed directory must never redirect install/uninstall.
+rm -f "$XDG_DATA_HOME/dm-private-mesh/keep-me"
+rmdir "$XDG_DATA_HOME/dm-private-mesh"
+mkdir "$tmp/unrelated"
+touch "$tmp/unrelated/dm-private-mesh-host"
+ln -s "$tmp/unrelated" "$XDG_DATA_HOME/dm-private-mesh"
+if bash "$src/install-linux.sh" "$id1"; then exit 1; fi
+if bash "$src/uninstall-linux.sh"; then exit 1; fi
+[[ -f "$tmp/unrelated/dm-private-mesh-host" ]]
+rm "$XDG_DATA_HOME/dm-private-mesh"
+echo 'PASS symlinked directory rejected'
+mkdir "$XDG_DATA_HOME/dm-private-mesh"
+ln -s "$tmp/unrelated/dm-private-mesh-host" "$exe"
+if bash "$src/install-linux.sh" "$id1"; then exit 1; fi
+if bash "$src/uninstall-linux.sh"; then exit 1; fi
+[[ -L "$exe" && -f "$tmp/unrelated/dm-private-mesh-host" ]]
+rm "$exe"
+echo 'PASS symlinked binary rejected'
+chmod 777 "$XDG_DATA_HOME/dm-private-mesh"
+if bash "$src/install-linux.sh" "$id1"; then exit 1; fi
+if bash "$src/uninstall-linux.sh"; then exit 1; fi
+chmod 700 "$XDG_DATA_HOME/dm-private-mesh"
+echo 'PASS shared-writable directory rejected'

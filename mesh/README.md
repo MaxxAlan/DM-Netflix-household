@@ -79,3 +79,6 @@ Copy `tests/release-evidence.example.json` to a separate local report, set its c
 Not a standalone VPN implementation. No deployment or live peer test claimed.
 
 References: https://tailscale.com/docs/reference/connection-types ; https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
+
+### Linux installer path safety
+The installer and uninstaller preflight managed paths using Python 3. They reject symlinks, untrusted directory ownership, shared-writable directory components (except root-owned sticky ancestors), and unsafe existing managed files. Use ordinary user-owned, non-symlinked XDG paths. This conservative policy may reject legitimate custom layouts. It is a preflight, not a race-proof sandbox or a defense against a compromised local account. Linux installer smoke now covers ten checks. Windows and live VPN acceptance remain pending.

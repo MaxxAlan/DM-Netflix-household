@@ -12,7 +12,9 @@ src="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 data="${XDG_DATA_HOME:-$HOME/.local/share}/dm-private-mesh"
 config="${XDG_CONFIG_HOME:-$HOME/.config}/google-chrome/NativeMessagingHosts"
 if [[ $data != /* || $config != /* ]]; then echo "Absolute paths required." >&2; exit 2; fi
+python3 "$src/check_install_paths.py" "$data" "$config"
 mkdir -p -- "$data" "$config"
+python3 "$src/check_install_paths.py" "$data" "$config"
 work="$(mktemp -d "$data/.install.XXXXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 (
@@ -20,6 +22,7 @@ trap 'rm -rf -- "$work"' EXIT
   GOTOOLCHAIN=local go test ./...
   GOTOOLCHAIN=local go build -trimpath -o "$work/dm-private-mesh-host" .
 )
+python3 "$src/check_install_paths.py" "$data" "$config"
 chmod 700 "$work/dm-private-mesh-host"
 mv -f -- "$work/dm-private-mesh-host" "$data/dm-private-mesh-host"
 python3 - "$1" "$data/dm-private-mesh-host" "$config/com.dm.private_mesh.json" <<'PY'
