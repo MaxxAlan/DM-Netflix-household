@@ -41,6 +41,9 @@ Run `bash tests/install-linux-smoke.sh` from mesh as a non-root user with Go and
 ## Windows installer smoke test
 Run `./tests/install-windows-smoke.ps1` in PowerShell from mesh, in a disposable Windows user profile with Go installed. The script refuses an existing native host registration and uses temporary LOCALAPPDATA, but writes the actual current-user Chrome registry key during the test. Do not run alongside another installer. It checks malformed IDs, installation, registration, reinstall, native framing and uninstall. Windows execution remains unverified.
 
+## Combined Windows regression (not yet executed)
+In a disposable non-admin Windows profile with Go, Node.js and Python installed, run `powershell -NoProfile -File mesh/tests/windows-regression.ps1` from the repository root, respecting local execution policy. See `tests/runtime-handoff.md` for the remaining acceptance gates. This runner does not establish live VPN or browser acceptance.
+
 ## UI contract tests
 From mesh, run `node --test tests/status.test.mjs` using Node.js 18+. Tests mock the native messaging transport, validate fail-closed status formatting and timeout. A Running backend is not proof of a working tunnel. Real Chrome acceptance is still required.
 
