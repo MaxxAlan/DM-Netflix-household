@@ -13,7 +13,9 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [ ] Execute Windows smoke test in disposable Windows profile (PowerShell unavailable in Linux environment).
 - [x] Re-run 25 Linux/JavaScript regression checks against SHA-matched source; all passed, backend unknown.
 - [x] Validate UI responses and add 8-second timeout; 7/7 Node.js unit tests pass with mocked native messaging.
-- [ ] Confirm absent backend/native host and stopped/login states with real Chrome and native backend.
+- [x] Author isolated Chromium negative-path smoke test; Python syntax and CLI help verified.
+- [ ] Execute browser smoke: container Chromium 144 did not load the unpacked extension (ERR_BLOCKED_BY_CLIENT); earlier launch attempts timed out. No browser integration PASS.
+- [ ] Confirm stopped/login states with real Chrome and native backend.
 - [ ] Validate two explicitly authorized physical devices with official client diagnostics.
 - [ ] Measure direct vs relayed private traffic, latency and throughput; report measured values only.
 - [ ] Review native host trust boundary and release packaging.

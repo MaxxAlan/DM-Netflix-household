@@ -44,6 +44,15 @@ Run `./tests/install-windows-smoke.ps1` in PowerShell from mesh, in a disposable
 ## UI contract tests
 From mesh, run `node --test tests/status.test.mjs` using Node.js 18+. Tests mock the native messaging transport, validate fail-closed status formatting and timeout. A Running backend is not proof of a working tunnel. Real Chrome acceptance is still required.
 
+## Chromium integration smoke (Linux)
+Use a disposable, non-root Linux environment without Tailscale installed, with Python Playwright and compatible Chromium. Build the host from mesh/host first (go build -o ../dm-private-mesh-host .). From mesh run:
+
+```sh
+timeout 120s python3 tests/chromium-smoke.py --extension extension --host dm-private-mesh-host --headless
+```
+
+The script uses a temporary Chromium profile and native messaging manifest; it checks that the unpacked extension loads, then verifies missing native host, absent VPN backend, and host removal. Browser sandbox remains enabled. If needed, use a compatible system Chromium with --chromium /path/to/chromium, or omit --headless on a desktop. Python syntax and CLI help verified; full browser test blocked in the container before extension load. This does not test a working VPN tunnel.
+
 ## Acceptance
 - [ ] Build and run tests on Windows and Linux.
 - [ ] Verify two authorized physical devices using official diagnostics.
