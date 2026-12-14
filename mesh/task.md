@@ -5,7 +5,9 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Separate native messaging monitor and least-privilege extension.
 - [x] Fixed local status command; bounded request framing.
 - [x] Add per-user Windows/Linux installer and uninstaller scripts.
-- [ ] Run native unit tests from clean checkout (Windows/Linux).
+- [x] Harden status output limit, validate reported IP/endpoint and reject malformed responses.
+- [x] Run 11 native unit tests and go vet on Linux (Go 1.23.2); build Linux amd64 and cross-build Windows amd64.
+- [ ] Run native unit tests and executable on physical Windows device; clean checkout verification remains pending.
 - [ ] Exercise installer, repeat install, uninstall, malformed extension ID on both OSes.
 - [ ] Confirm absent backend/native host and stopped/login states.
 - [ ] Validate two explicitly authorized physical devices with official client diagnostics.

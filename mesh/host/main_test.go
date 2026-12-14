@@ -4,6 +4,7 @@ import (
  "bytes"
  "encoding/binary"
  "encoding/json"
+ "io"
  "testing"
 )
 
@@ -41,4 +42,37 @@ func TestOversize(t *testing.T){
  var in,out bytes.Buffer
  binary.Write(&in,binary.NativeEndian,uint32(4097))
  if serve(&in,&out,func()response{t.Fatal("unexpected call");return response{}})==nil {t.Fatal("accepted oversized frame")}
+}
+
+func TestInvalidAddress(t *testing.T){
+ for _,addr:=range []string{"", "invalid", "0.0.0.0", "::"} {
+  data,_:=json.Marshal(map[string]any{"BackendState":"Running","TailscaleIPs":[]string{addr},"Self":map[string]any{}})
+  if summarize(data).OK {t.Fatalf("accepted address %q",addr)}
+ }
+}
+func TestInvalidEndpoint(t *testing.T){
+ data:=[]byte(`{"BackendState":"Running","TailscaleIPs":["100.64.0.1"],"Self":{},"Peer":{"a":{"Online":true,"Active":true,"CurAddr":"garbage"},"b":{"Online":true,"Active":true,"CurAddr":"[::1]:1234"}}}`)
+ got:=summarize(data)
+ if got.ActiveDirect!=1 || got.UnknownPath!=1 {t.Fatal(got)}
+}
+func TestOutputBound(t *testing.T){
+ var out boundedOutput
+ if _,err:=out.Write(make([]byte,maxStatusBytes));err!=nil {t.Fatal(err)}
+ if n,err:=out.Write([]byte{1});err==nil || n!=0 || out.Len()!=maxStatusBytes {t.Fatal("output cap not enforced")}
+}
+func TestCopyOutputBound(t *testing.T){
+ var out boundedOutput
+ src:=bytes.NewReader(make([]byte,maxStatusBytes+1))
+ if _,err:=io.Copy(&out,src);err==nil || out.Len()>maxStatusBytes {t.Fatal("copy bypassed output cap")}
+}
+func TestTruncatedFrame(t *testing.T){
+ var in,out bytes.Buffer
+ binary.Write(&in,binary.NativeEndian,uint32(12))
+ in.WriteString("{}")
+ if serve(&in,&out,func()response{t.Fatal("unexpected call");return response{}})==nil {t.Fatal("accepted truncated frame")}
+}
+func TestMalformedStatus(t *testing.T){
+ for _,data:=range []string{"", "{", "null", `{"BackendState":"Unexpected"}`} {
+  if summarize([]byte(data)).OK {t.Fatalf("accepted %q",data)}
+ }
 }

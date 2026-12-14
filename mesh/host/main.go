@@ -1,11 +1,13 @@
 package main
 
 import (
+ "bytes"
  "context"
  "encoding/binary"
  "encoding/json"
  "errors"
  "io"
+ "net/netip"
  "os"
  "os/exec"
  "path/filepath"
@@ -34,6 +36,33 @@ type response struct {
  Error string `json:"error,omitempty"`
 }
 
+const maxStatusBytes = 8 * 1024 * 1024
+
+type boundedOutput struct {
+ buffer bytes.Buffer
+}
+
+func (b *boundedOutput) Len() int {return b.buffer.Len()}
+func (b *boundedOutput) Bytes() []byte {return b.buffer.Bytes()}
+
+func (b *boundedOutput) Write(p []byte) (int,error) {
+ if len(p)>maxStatusBytes-b.Len() {return 0,errors.New("VPN status exceeds output limit")}
+ return b.buffer.Write(p)
+}
+
+func validAddress(values []string) bool {
+ for _,value:=range values {
+  addr,err:=netip.ParseAddr(value)
+  if err==nil && addr.IsValid() && !addr.IsUnspecified() {return true}
+ }
+ return false
+}
+
+func validEndpoint(value string) bool {
+ endpoint,err:=netip.ParseAddrPort(value)
+ return err==nil && endpoint.Port()!=0 && !endpoint.Addr().IsUnspecified()
+}
+
 func summarize(data []byte) response {
  var s vpnStatus
  if json.Unmarshal(data,&s)!=nil || s.BackendState=="" {
@@ -41,7 +70,7 @@ func summarize(data []byte) response {
  }
  switch s.BackendState {
  case "Running":
-  if s.Self==nil || len(s.TailscaleIPs)==0 {return response{State:"unknown",Error:"VPN interface not confirmed"}}
+  if s.Self==nil || !validAddress(s.TailscaleIPs) {return response{State:"unknown",Error:"VPN interface not confirmed"}}
  case "Stopped","NeedsLogin","NeedsMachineAuth","Starting","NoState":
   return response{OK:true,State:s.BackendState}
  default:
@@ -53,7 +82,7 @@ func summarize(data []byte) response {
   out.Peers++
   if !p.Online {continue}
   out.Online++
-  if p.Active && p.CurAddr!="" {out.ActiveDirect++} else {out.UnknownPath++}
+  if p.Active && validEndpoint(p.CurAddr) {out.ActiveDirect++} else {out.UnknownPath++}
  }
  return out
 }
@@ -74,11 +103,14 @@ func status() response {
   info,err:=os.Stat(path)
   if err!=nil || !info.Mode().IsRegular() {continue}
   ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second)
-  data,err:=exec.CommandContext(ctx,path,"status","--json").Output()
+  var output boundedOutput
+  cmd:=exec.CommandContext(ctx,path,"status","--json")
+  cmd.Stdout=&output
+  cmd.WaitDelay=time.Second
+  err=cmd.Run()
   cancel()
-  if err!=nil {return response{State:"unknown",Error:"VPN service unavailable"}}
-  if len(data)>8*1024*1024 {return response{State:"unknown",Error:"VPN status too large"}}
-  return summarize(data)
+  if err!=nil {return response{State:"unknown",Error:"VPN service unavailable or invalid output"}}
+  return summarize(output.Bytes())
  }
  return response{State:"unknown",Error:"Tailscale client not installed"}
 }
