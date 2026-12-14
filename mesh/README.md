@@ -62,6 +62,9 @@ From mesh, run `bash tests/regression-linux.sh` as a non-root user with Go 1.22+
 ## Unsigned preview packages
 From the repository root, run `python3 mesh/package-preview.py --out /absolute/path/to/new-preview-directory` with Go and Python installed. Produces separate Windows/Linux amd64 ZIP archives, prebuilt read-only native host, isolated extension and internal/external SHA256SUMS. Follow INSTALL.md for manual registration. No Go installation needed to run the prebuilt host. Checksums are not signatures. This is a development preview, not a release, and no VPN backend is bundled.
 
+## Independent preview verification
+From mesh, run `python3 verify_preview.py /path/to/preview.zip --sha256 TRUSTED_SHA256 --target linux` (or `windows`). Obtain the expected SHA-256 independently from a trusted source. The verifier does not extract or execute the archive; it checks the external digest, allowed ZIP members, file types, internal checksums and expected monitor manifest/metadata. Limits: 32 MiB archive, 64 MiB declared uncompressed size. Run tests from mesh using `python3 -m unittest discover -s tests -p test_verify_preview.py -v`. The eight tests use synthetic archives; this is not code signing or runtime acceptance.
+
 ## Acceptance
 - [ ] Build and run tests on Windows and Linux.
 - [ ] Verify two authorized physical devices using official diagnostics.

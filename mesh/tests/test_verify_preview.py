@@ -1,0 +1,73 @@
+import hashlib
+import json
+from pathlib import Path
+import stat
+import tempfile
+import unittest
+import warnings
+import zipfile
+from verify_preview import verify
+
+
+class VerifyTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name) / 'preview.zip'
+        self.files = {name: b'sample' for name in ('extension/popup.html', 'extension/popup.js', 'extension/status.mjs', 'INSTALL.md', 'bin/dm-private-mesh-host')}
+        self.files['extension/manifest.json'] = json.dumps({'manifest_version': 3, 'name': 'DM Private Mesh Monitor', 'version': '0.1.0', 'description': 'preview', 'permissions': ['nativeMessaging'], 'action': {'default_popup': 'popup.html'}}).encode()
+        self.files['preview.json'] = json.dumps({'kind': 'unsigned preview', 'target': 'linux', 'architecture': 'amd64', 'backend': 'separately installed Tailscale', 'vpn_tunnel_verified': False}).encode()
+
+    def archive(self, wrong_sum=False, duplicate=False, symlink=False):
+        sums = ''.join(f'{hashlib.sha256(v).hexdigest()}  {k}\n' for k, v in sorted(self.files.items())).encode()
+        with zipfile.ZipFile(self.path, 'w') as z:
+            for name, data in [*self.files.items(), ('SHA256SUMS', b'wrong' if wrong_sum else sums)]:
+                info = zipfile.ZipInfo(name)
+                info.create_system = 3
+                info.external_attr = ((stat.S_IFLNK if symlink and name == 'INSTALL.md' else stat.S_IFREG) | 0o644) << 16
+                z.writestr(info, data)
+            if duplicate:
+                with warnings.catch_warnings():
+                    warnings.simplefilter('ignore', UserWarning)
+                    z.writestr('INSTALL.md', b'duplicate')
+        return hashlib.sha256(self.path.read_bytes()).hexdigest()
+
+    def test_valid(self):
+        verify(self.path, self.archive(), 'linux')
+
+    def test_wrong_external_digest(self):
+        self.archive()
+        with self.assertRaises(ValueError):
+            verify(self.path, '0' * 64, 'linux')
+
+    def test_wrong_internal_digest(self):
+        with self.assertRaises(ValueError):
+            verify(self.path, self.archive(wrong_sum=True), 'linux')
+
+    def test_duplicate(self):
+        with self.assertRaises(ValueError):
+            verify(self.path, self.archive(duplicate=True), 'linux')
+
+    def test_traversal(self):
+        self.files['../escape'] = b'bad'
+        with self.assertRaises(ValueError):
+            verify(self.path, self.archive(), 'linux')
+
+    def test_symlink(self):
+        with self.assertRaises(ValueError):
+            verify(self.path, self.archive(symlink=True), 'linux')
+
+    def test_permissions(self):
+        m = json.loads(self.files['extension/manifest.json'])
+        m['permissions'].append('cookies')
+        self.files['extension/manifest.json'] = json.dumps(m).encode()
+        with self.assertRaises(ValueError):
+            verify(self.path, self.archive(), 'linux')
+
+    def test_target_mismatch(self):
+        with self.assertRaises(ValueError):
+            verify(self.path, self.archive(), 'windows')
+
+
+if __name__ == '__main__':
+    unittest.main()
