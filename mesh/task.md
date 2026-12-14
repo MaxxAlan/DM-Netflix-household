@@ -33,6 +33,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Re-run combined local regression against 22 SHA-matched inputs at 096055a; 65/65 checks and Go vet passed. See tests/regression-096055a.md. Backend unknown.
 - [x] Add conservative Linux installer/uninstaller path preflight and exercise symlinked directories, symlinked binaries and shared-writable directories; full local regression 68/68, Go vet passed.
 - [x] Author Windows path/registration preflight and add three negative smoke scenarios (relative path, non-directory target, conflicting registration). Static review only.
+- [x] Harden preview verifier against ambiguous JSON and oversized metadata; 12/12 verifier unit tests passed on Linux. Full regression and rebuilt package verification not repeated in this change.
 - [ ] Execute updated Windows smoke and review reparse-point/ACL behavior on Windows; add signed release distribution; finish browser and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.

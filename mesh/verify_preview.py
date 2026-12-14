@@ -10,8 +10,28 @@ import zipfile
 
 MAX_ARCHIVE = 32 * 1024 * 1024
 MAX_TOTAL = 64 * 1024 * 1024
+MAX_JSON = 64 * 1024
+MAX_SUMS = 8 * 1024
 COMMON = {'extension/manifest.json', 'extension/popup.html', 'extension/popup.js',
           'extension/status.mjs', 'INSTALL.md', 'preview.json'}
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('Duplicate JSON key in preview')
+        result[key] = value
+    return result
+
+
+def read_json(z, name):
+    if z.getinfo(name).file_size > MAX_JSON:
+        raise ValueError('Preview JSON exceeds size limit')
+    value = json.loads(z.read(name).decode('utf-8'), object_pairs_hook=unique_object)
+    if not isinstance(value, dict):
+        raise ValueError('Expected preview JSON object')
+    return value
 
 
 def verify(path, expected, target):
@@ -32,17 +52,21 @@ def verify(path, expected, target):
         for e in entries:
             if e.is_dir() or stat.S_IFMT(e.external_attr >> 16) != stat.S_IFREG or e.flag_bits & 1:
                 raise ValueError('Non-regular or encrypted archive member')
+            if e.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                raise ValueError('Unsupported ZIP compression')
+        if z.getinfo('SHA256SUMS').file_size > MAX_SUMS:
+            raise ValueError('Checksum list exceeds size limit')
+        manifest = read_json(z, 'extension/manifest.json')
+        metadata = read_json(z, 'preview.json')
         checksums = ''.join(f'{hashlib.sha256(z.read(name)).hexdigest()}  {name}\n' for name in sorted(payload))
         if z.read('SHA256SUMS') != checksums.encode('ascii'):
             raise ValueError('Internal checksum mismatch')
-        manifest = json.loads(z.read('extension/manifest.json'))
         if (set(manifest) != {'manifest_version', 'name', 'version', 'description', 'permissions', 'action'}
                 or manifest.get('name') != 'DM Private Mesh Monitor'
-                or manifest.get('manifest_version') != 3
+                or type(manifest.get('manifest_version')) is not int or manifest['manifest_version'] != 3
                 or manifest.get('permissions') != ['nativeMessaging']
                 or manifest.get('action') != {'default_popup': 'popup.html'}):
             raise ValueError('Unexpected extension permissions or manifest')
-        metadata = json.loads(z.read('preview.json'))
         if metadata != {'kind': 'unsigned preview', 'target': target, 'architecture': 'amd64',
                         'backend': 'separately installed Tailscale', 'vpn_tunnel_verified': False} or metadata.get('vpn_tunnel_verified') is not False:
             raise ValueError('Unexpected preview metadata')
@@ -56,7 +80,7 @@ def main():
     args = parser.parse_args()
     try:
         verify(args.archive, args.sha256, args.target)
-    except (ValueError, OSError, zipfile.BadZipFile, RuntimeError, TypeError) as exc:
+    except (ValueError, OSError, zipfile.BadZipFile, RuntimeError, TypeError, RecursionError) as exc:
         parser.exit(1, f'FAIL: {exc}\n')
     print('PASS: archive integrity and expected layout. Not a signature or runtime acceptance.')
 

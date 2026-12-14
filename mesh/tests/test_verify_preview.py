@@ -6,7 +6,7 @@ import tempfile
 import unittest
 import warnings
 import zipfile
-from verify_preview import verify
+from verify_preview import MAX_JSON, verify
 
 
 class VerifyTests(unittest.TestCase):
@@ -67,6 +67,29 @@ class VerifyTests(unittest.TestCase):
     def test_target_mismatch(self):
         with self.assertRaises(ValueError):
             verify(self.path, self.archive(), 'windows')
+
+    def test_duplicate_manifest_key(self):
+        name = 'extension/manifest.json'
+        self.files[name] = b'{"permissions":["cookies"],' + self.files[name][1:]
+        with self.assertRaisesRegex(ValueError, 'Duplicate JSON key'):
+            verify(self.path, self.archive(), 'linux')
+
+    def test_duplicate_metadata_key(self):
+        name = 'preview.json'
+        self.files[name] = b'{"vpn_tunnel_verified":true,' + self.files[name][1:]
+        with self.assertRaisesRegex(ValueError, 'Duplicate JSON key'):
+            verify(self.path, self.archive(), 'linux')
+
+    def test_oversized_json(self):
+        self.files['preview.json'] += b' ' * MAX_JSON
+        with self.assertRaisesRegex(ValueError, 'size limit'):
+            verify(self.path, self.archive(), 'linux')
+
+    def test_nonobject_and_float_manifest_version(self):
+        for data in (b'[]', self.files['extension/manifest.json'].replace(b'"manifest_version": 3', b'"manifest_version": 3.0')):
+            self.files['extension/manifest.json'] = data
+            with self.assertRaises(ValueError):
+                verify(self.path, self.archive(), 'linux')
 
 
 if __name__ == '__main__':
