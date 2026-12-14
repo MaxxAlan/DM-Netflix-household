@@ -38,6 +38,9 @@ On Windows register the manifest path as the default value of HKCU\\Software\\Go
 ## Linux installer smoke test
 Run `bash tests/install-linux-smoke.sh` from mesh as a non-root user with Go and Python 3 available. It uses temporary XDG directories, checks manifest permissions, registration, framed native host response, reinstall and uninstall. It does not require a live VPN and does not verify a tunnel or Chrome itself.
 
+## Windows installer smoke test
+Run `./tests/install-windows-smoke.ps1` in PowerShell from mesh, in a disposable Windows user profile with Go installed. The script refuses an existing native host registration and uses temporary LOCALAPPDATA, but writes the actual current-user Chrome registry key during the test. Do not run alongside another installer. It checks malformed IDs, installation, registration, reinstall, native framing and uninstall. Windows execution remains unverified.
+
 ## UI contract tests
 From mesh, run `node --test tests/status.test.mjs` using Node.js 18+. Tests mock the native messaging transport, validate fail-closed status formatting and timeout. A Running backend is not proof of a working tunnel. Real Chrome acceptance is still required.
 

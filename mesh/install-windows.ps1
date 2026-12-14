@@ -1,6 +1,6 @@
 param(
   [Parameter(Mandatory=$true)]
-  [ValidatePattern('^[a-p]{32}$')]
+  [ValidateScript({ if ($_ -cnotmatch '\A[a-p]{32}\z') { throw 'Invalid Chrome extension ID.' }; $true })]
   [string]$ExtensionId
 )
 $ErrorActionPreference = 'Stop'
