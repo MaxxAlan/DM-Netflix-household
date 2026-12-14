@@ -88,3 +88,6 @@ The installer and uninstaller preflight managed paths using Python 3. They rejec
 
 ### Windows installer path safety (pending runtime validation)
 The shared PowerShell preflight rejects relative/non-local paths, existing directory reparse points, unsafe managed file types and conflicting Chrome native host registrations. Use a trusted local user-owned directory with appropriate ACLs. The installer checks again before moving files and does not reset an existing matching registry key. The smoke script adds relative path, non-directory target and unrelated registration checks. This is a conservative preflight, not an ACL audit, a race-proof defense, or a completed Windows acceptance test. The scripts have not yet been executed on Windows.
+
+## Proposed signed distribution handoff
+See `tests/signing-handoff.md` for an owner-reviewed detached signature procedure and four local synthetic checks. No official signing key or signed preview has been published. The current packages remain unsigned.
