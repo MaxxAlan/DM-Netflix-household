@@ -43,6 +43,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Exercise detached signing and independent verification on both existing actual unsigned preview archives using a disposable key; valid signature, both archives, and negative tampering checks passed. Official signing remains pending.
 - [x] Add detached-signature verifier with independently pinned Ed25519 public-key fingerprint and exact two-archive manifest. 7/7 new tests passed on Linux; both existing archives verified with a disposable key and altered archive rejected. No official signing or full regression repeated.
 - [x] Write external checksum manifest as canonical ASCII/LF bytes to avoid platform newline translation; full Linux regression 82/82, Go vet, both rebuilt archives and disposable-key signature verification passed. Windows runtime not exercised.
+- [x] Require OpenSSL in both combined regression runners to prevent missing-tool signature test skips. Linux missing-OpenSSL negative check returned BLOCKED (exit 2); full Linux run passed all 82 counted checks without skips and Go vet. Windows prerequisite change not executed.
 - [ ] Execute updated Windows smoke and review reparse-point/ACL behavior on Windows; add signed release distribution; finish browser and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.

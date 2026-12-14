@@ -7,7 +7,7 @@ if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
 }
 $key = 'HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.dm.private_mesh'
 if (Test-Path -LiteralPath $key) { throw 'Existing native host registration; use a disposable profile.' }
-foreach ($tool in @('go', 'node', 'python')) {
+foreach ($tool in @('go', 'node', 'python', 'openssl')) {
     $null = Get-Command $tool -CommandType Application -ErrorAction Stop
 }
 $source = Split-Path -Parent $PSScriptRoot

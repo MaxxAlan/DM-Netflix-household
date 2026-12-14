@@ -14,7 +14,7 @@ The monitor is read-only. This checklist does not implement a standalone VPN or 
 
 ## Windows local regression
 
-Use a disposable Windows profile without an existing monitor registration. Install Go 1.22+, Node.js 18+, and Python 3. Run from the repository root:
+Use a disposable Windows profile without an existing monitor registration. Install Go 1.22+, Node.js 18+, Python 3 and trusted OpenSSL 3.x on PATH. The combined runner requires OpenSSL so signature tests cannot silently skip because the executable is absent. Run from the repository root:
 
     powershell -NoProfile -File mesh/tests/windows-regression.ps1
 
