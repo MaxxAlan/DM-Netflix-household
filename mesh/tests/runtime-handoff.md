@@ -4,9 +4,9 @@ The monitor is read-only. This checklist does not implement a standalone VPN or 
 
 | Gate | Available evidence | Remaining action |
 |---|---|---|
-| Linux regression | 72 checks passed together at cc7dc4e; 3 additional verifier tests passed separately at 72f321e | Repeat full regression on the exact candidate |
+| Linux regression | 75 checks passed together at 019cc8f | Repeat full regression on the exact candidate |
 | Windows runtime | Cross-build only; installer and combined runner authored | Execute the Windows runner in a disposable, non-admin Windows profile |
-| Chrome integration | Container launch/extension-loading failures | Test with a supported desktop Chrome and the isolated monitor |
+| Chrome integration | Container managed ExtensionInstallBlocklist wildcard and prior extension-loading failures | Test with a supported desktop Chrome in an approved environment allowing the isolated monitor |
 | Installer trust | Linux path tests; Windows preflight authored | Review Windows ownership/ACLs and reparse points on actual Windows |
 | Private peer reachability | Mocked diagnostics | Two consenting, authorized private devices using the separately installed official client |
 | Performance and reconnect | No observed live values | Record actual measurements and recovery, without public forwarding |
