@@ -1,5 +1,8 @@
+import json
+from pathlib import Path
+import tempfile
 import unittest
-from release_gate import REQUIRED, evaluate
+from release_gate import MAX_REPORT_BYTES, REQUIRED, evaluate, load_report
 
 COMMIT = 'a' * 40
 
@@ -35,6 +38,28 @@ class GateTests(unittest.TestCase):
         self.report['checks']['signed_distribution']['state'] = True
         with self.assertRaises(ValueError):
             evaluate(self.report, COMMIT)
+
+    def test_load_valid_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'evidence.json'
+            path.write_text(json.dumps(self.report), encoding='utf-8')
+            self.assertEqual(evaluate(load_report(path), COMMIT), [])
+
+    def test_duplicate_key_rejected_at_any_level(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'evidence.json'
+            for data in ('{"commit":"a","commit":"b"}',
+                         '{"checks":{"one":{"state":"FAIL","state":"PASS"}}}'):
+                path.write_text(data, encoding='utf-8')
+                with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                    load_report(path)
+
+    def test_oversize_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'evidence.json'
+            path.write_bytes(b' ' * (MAX_REPORT_BYTES + 1))
+            with self.assertRaisesRegex(ValueError, 'size limit'):
+                load_report(path)
 
 
 if __name__ == '__main__':

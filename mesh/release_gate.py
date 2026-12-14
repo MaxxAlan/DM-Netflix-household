@@ -7,7 +7,25 @@ import re
 REQUIRED = ('linux_regression', 'windows_runtime', 'browser_integration',
             'private_peer_reachability', 'access_controls', 'reconnect',
             'performance_measurement', 'installer_review', 'signed_distribution')
+MAX_REPORT_BYTES = 128 * 1024
 STATES = {'PASS', 'FAIL', 'BLOCKED', 'NOT_RUN'}
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('Duplicate JSON key')
+        result[key] = value
+    return result
+
+
+def load_report(path):
+    with Path(path).open('rb') as source:
+        data = source.read(MAX_REPORT_BYTES + 1)
+    if len(data) > MAX_REPORT_BYTES:
+        raise ValueError('Evidence report exceeds size limit')
+    return json.loads(data.decode('utf-8'), object_pairs_hook=unique_object)
 
 
 def evaluate(report, expected_commit):
@@ -41,9 +59,9 @@ def main():
     parser.add_argument('--commit', required=True)
     args = parser.parse_args()
     try:
-        report = json.loads(args.report.read_text(encoding='utf-8'))
+        report = load_report(args.report)
         pending = evaluate(report, args.commit)
-    except (OSError, ValueError, TypeError) as exc:
+    except (OSError, ValueError, TypeError, RecursionError) as exc:
         parser.exit(2, f'INVALID: {exc}\n')
     if pending:
         for name, state in pending:
