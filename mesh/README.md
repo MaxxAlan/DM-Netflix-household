@@ -53,6 +53,9 @@ timeout 120s python3 tests/chromium-smoke.py --extension extension --host dm-pri
 
 The script uses a temporary Chromium profile and native messaging manifest; it checks that the unpacked extension loads, then verifies missing native host, absent VPN backend, and host removal. Browser sandbox remains enabled. If needed, use a compatible system Chromium with --chromium /path/to/chromium, or omit --headless on a desktop. Python syntax and CLI help verified; full browser test blocked in the container before extension load. This does not test a working VPN tunnel.
 
+## Native response contract tests
+From mesh, run `python3 -m unittest discover -s tests -p test_native_contract.py -v`. The six tests exercise the strict browser acceptance response validator using synthetic data. The browser smoke additionally requires an explicit Chrome API response before checking UI text; a timeout or permission error cannot count as successful native host registration. The browser integration itself remains unverified.
+
 ## Acceptance
 - [ ] Build and run tests on Windows and Linux.
 - [ ] Verify two authorized physical devices using official diagnostics.

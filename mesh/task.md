@@ -14,6 +14,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Re-run 25 Linux/JavaScript regression checks against SHA-matched source; all passed, backend unknown.
 - [x] Validate UI responses and add 8-second timeout; 7/7 Node.js unit tests pass with mocked native messaging.
 - [x] Author isolated Chromium negative-path smoke test; Python syntax and CLI help verified.
+- [x] Add strict native response assertions to Chromium smoke and verify 6/6 Python contract tests locally (mocked results, not a real browser).
 - [ ] Execute browser smoke: container Chromium 144 did not load the unpacked extension (ERR_BLOCKED_BY_CLIENT); earlier launch attempts timed out. No browser integration PASS.
 - [ ] Confirm stopped/login states with real Chrome and native backend.
 - [ ] Validate two explicitly authorized physical devices with official client diagnostics.
