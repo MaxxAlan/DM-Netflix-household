@@ -45,6 +45,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Write external checksum manifest as canonical ASCII/LF bytes to avoid platform newline translation; full Linux regression 82/82, Go vet, both rebuilt archives and disposable-key signature verification passed. Windows runtime not exercised.
 - [x] Require OpenSSL in both combined regression runners to prevent missing-tool signature test skips. Linux missing-OpenSSL negative check returned BLOCKED (exit 2); full Linux run passed all 82 counted checks without skips and Go vet. Windows prerequisite change not executed.
 - [x] Route both combined regression runners through a strict Python test launcher. Six synthetic subprocess scenarios passed (empty, pass, skip, expected failure, failure, unexpected success). Full regression and Windows execution not repeated for this change.
+- [x] Run full strict-launcher Linux regression at ca67068 against 26 SHA-matched inputs: 82/82 counted checks, no skips, Go vet passed. See tests/regression-ca67068.md.
 - [ ] Execute updated Windows smoke and review reparse-point/ACL behavior on Windows; add signed release distribution; finish browser and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.
