@@ -38,6 +38,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Add executable-header architecture sanity checks (ELF64/PE32+ x86-64); 15/15 verifier tests and verification of 2 existing preview archives passed locally. No runtime acceptance or full regression repeated.
 - [x] Author combined Windows regression runner and runtime handoff checklist; static review only, execution pending.
 - [x] Repeat combined Linux regression at 019cc8f (23 SHA-matched inputs); 75/75 checks and Go vet passed. Identify managed Chromium extension blocklist; browser gate remains BLOCKED. See tests/regression-019cc8f.md.
+- [x] Verify same-environment preview reproducibility across two source paths at 26dabd8; both ZIP pairs byte-identical and all four checksums passed. See tests/reproducible-preview-26dabd8.md.
 - [ ] Execute updated Windows smoke and review reparse-point/ACL behavior on Windows; add signed release distribution; finish browser and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.
