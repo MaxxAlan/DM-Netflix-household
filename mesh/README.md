@@ -8,7 +8,15 @@ Separate, opt-in monitor for a private authorized Tailscale network. Does not mo
 - Separate Chrome extension has no website permissions.
 - Online does not guarantee reachability. Active direct counts are based on reported peer status; other paths remain unknown. No relay, latency or throughput claims.
 
-## Development setup
+## Per-user installer (Chrome)
+Install Go 1.22+ and the official Tailscale client first. On Linux also install Python 3. Load the unpacked extension from mesh/extension, copy its ID from chrome://extensions, and close its popup before installing or updating the native host.
+
+Windows PowerShell, from mesh: .\\install-windows.ps1 -ExtensionId YOUR_EXTENSION_ID
+Linux, from mesh: bash install-linux.sh YOUR_EXTENSION_ID
+
+Both scripts build and test the host before registration, with no elevation requested. They register only the supplied extension origin. Enrollment, VPN settings and access policies remain under the official client's control. To uninstall the monitor, run uninstall-windows.ps1 or bash uninstall-linux.sh; remove the separate extension manually. The VPN client is not removed. Windows execution policy may require running the script according to local policy.
+
+## Manual development setup
 1. Install the official Tailscale client and manually enroll your own authorized devices in a private network. Apply least-privilege access policies. Do not enable exit nodes or public forwarding.
 2. With Go 1.22+ installed, in mesh/host run go test ./... and go build -o dm-private-mesh-host.exe . (Windows) or go build -o dm-private-mesh-host . (Linux). Keep the executable in a trusted directory.
 3. Load mesh/extension as an unpacked extension and copy its extension ID.
