@@ -27,6 +27,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Integrate archive verifier into staging before publication and all Python unit tests into Linux regression; 41/41 local checks and Go vet passed. Both rebuilt Linux/Windows preview archives passed verification.
 - [x] Distinguish reported peer health states, count offline peers, and conservatively exclude non-global-unicast addresses from reported direct path estimates. Local regression 45/45, go vet passed; backend unknown.
 - [x] Expire popup status snapshots after 30 seconds, prevent overlapping reads, and discard responses after page closure. 13/13 JavaScript tests passed locally (4 new); no real browser test or live reconnect verified.
+- [x] Add manual commit-bound release evidence gate and template; six synthetic Python unit tests executed successfully in Linux. No additional live acceptance claimed.
 - [ ] Independently review installer trust and add signed release distribution; finish browser, Windows and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.

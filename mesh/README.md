@@ -65,6 +65,9 @@ From the repository root, run `python3 mesh/package-preview.py --out /absolute/p
 ## Independent preview verification
 From mesh, run `python3 verify_preview.py /path/to/preview.zip --sha256 TRUSTED_SHA256 --target linux` (or `windows`). Obtain the expected SHA-256 independently from a trusted source. The verifier does not extract or execute the archive; it checks the external digest, allowed ZIP members, file types, internal checksums and expected monitor manifest/metadata. Limits: 32 MiB archive, 64 MiB declared uncompressed size. Run tests from mesh using `python3 -m unittest discover -s tests -p test_verify_preview.py -v`. The eight tests use synthetic archives; this is not code signing or runtime acceptance.
 
+## Release evidence gate
+Copy `tests/release-evidence.example.json` to a separate local report, set its commit to the exact candidate SHA, and record redacted evidence references only after performing each check. Run `python3 release_gate.py /path/to/report.json --commit FULL_CANDIDATE_SHA` from mesh. Exit 0 means all required checks are recorded PASS, 1 means a check is incomplete or failed, and 2 means the report is invalid. Human review of the actual evidence is required; the gate neither performs runtime tests nor verifies signatures. Six synthetic unit tests passed locally. This is a manual gate, not a deployment or merge automation.
+
 ## Acceptance
 - [ ] Build and run tests on Windows and Linux.
 - [ ] Verify two authorized physical devices using official diagnostics.

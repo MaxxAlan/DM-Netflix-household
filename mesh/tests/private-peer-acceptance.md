@@ -27,3 +27,5 @@ The acceptance operator may use official client diagnostic tools for the enrolle
 ## Release gate
 
 All applicable checks require observed evidence. Windows runtime and browser smoke remain separate gates. A private connectivity monitor is not a standalone VPN engine.
+
+Record each outcome against the exact candidate commit in a local copy of `release-evidence.example.json`. Use `../release_gate.py` from this directory to check completeness. The gate only validates reported evidence structure; a reviewer must inspect the measurements and logs before approving. The sample intentionally has no passing checks.
