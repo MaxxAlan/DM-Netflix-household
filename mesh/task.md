@@ -40,6 +40,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Repeat combined Linux regression at 019cc8f (23 SHA-matched inputs); 75/75 checks and Go vet passed. Identify managed Chromium extension blocklist; browser gate remains BLOCKED. See tests/regression-019cc8f.md.
 - [x] Verify same-environment preview reproducibility across two source paths at 26dabd8; both ZIP pairs byte-identical and all four checksums passed. See tests/reproducible-preview-26dabd8.md.
 - [x] Exercise proposed detached Ed25519 manifest signing with synthetic payload and temporary keys (4/4 checks passed); document owner-controlled signing handoff. Official signing remains pending.
+- [x] Exercise detached signing and independent verification on both existing actual unsigned preview archives using a disposable key; valid signature, both archives, and negative tampering checks passed. Official signing remains pending.
 - [ ] Execute updated Windows smoke and review reparse-point/ACL behavior on Windows; add signed release distribution; finish browser and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.

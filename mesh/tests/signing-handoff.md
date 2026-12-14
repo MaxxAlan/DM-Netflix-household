@@ -37,3 +37,7 @@ OpenSSL 3.5.5 on Linux. Executed as unprivileged user with two temporary Ed25519
 | Modified payload rejected by checksum comparison | PASS |
 
 Temporary private keys and the entire test directory were deleted. No release keys were created, no actual archive was signed, and no files were published. This experiment validates the proposed primitive and negative paths only; official signing, trust distribution, Windows runtime, browser integration and private tunnel acceptance remain pending.
+
+## Local archive integration experiment
+
+On 2026-12-14, copied both actual unsigned archives and the external SHA256SUMS from the recorded 26dabd8 reproducibility experiment into an isolated temporary directory. As an unprivileged Linux user using OpenSSL 3.5.5, generated a disposable Ed25519 key, signed the checksum manifest, verified its signature, verified both archive checksums, and ran the existing preview verifier against each archive. All succeeded. A modified manifest failed signature verification and an altered Linux archive failed digest verification as expected. The temporary directory, test key, signature and altered copies were removed automatically when the experiment ended. Original archives were unchanged. No official key, signed release, publication, Windows runtime, browser or tunnel acceptance is claimed.
