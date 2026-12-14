@@ -82,3 +82,6 @@ References: https://tailscale.com/docs/reference/connection-types ; https://deve
 
 ### Linux installer path safety
 The installer and uninstaller preflight managed paths using Python 3. They reject symlinks, untrusted directory ownership, shared-writable directory components (except root-owned sticky ancestors), and unsafe existing managed files. Use ordinary user-owned, non-symlinked XDG paths. This conservative policy may reject legitimate custom layouts. It is a preflight, not a race-proof sandbox or a defense against a compromised local account. Linux installer smoke now covers ten checks. Windows and live VPN acceptance remain pending.
+
+### Windows installer path safety (pending runtime validation)
+The shared PowerShell preflight rejects relative/non-local paths, existing directory reparse points, unsafe managed file types and conflicting Chrome native host registrations. Use a trusted local user-owned directory with appropriate ACLs. The installer checks again before moving files and does not reset an existing matching registry key. The smoke script adds relative path, non-directory target and unrelated registration checks. This is a conservative preflight, not an ACL audit, a race-proof defense, or a completed Windows acceptance test. The scripts have not yet been executed on Windows.

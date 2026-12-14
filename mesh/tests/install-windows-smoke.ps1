@@ -36,6 +36,30 @@ try {
     Write-Host 'PASS malformed and uppercase ID rejection'
     $first = 'a' * 32
     $second = 'b' * 32
+    function Assert-Refused([scriptblock]$Operation) {
+        $rejected = $false
+        try { & $Operation } catch { $rejected = $true }
+        Assert-Condition $rejected 'Unsafe operation was accepted'
+    }
+    $env:LOCALAPPDATA = 'relative'
+    try {
+        Assert-Refused { & $install -ExtensionId $first }
+        Assert-Refused { & $uninstall }
+    } finally { $env:LOCALAPPDATA = $root }
+    Write-Host 'PASS relative path rejected'
+    Set-Content -LiteralPath $target -Value 'unrelated'
+    Assert-Refused { & $install -ExtensionId $first }
+    Assert-Refused { & $uninstall }
+    Assert-Condition ((Get-Content -LiteralPath $target) -eq 'unrelated') 'Unrelated file changed'
+    Remove-Item -LiteralPath $target
+    Write-Host 'PASS non-directory target rejected'
+    $null = New-Item -Path $key -Force
+    Set-Item -LiteralPath $key -Value 'C:\unrelated\manifest.json'
+    Assert-Refused { & $install -ExtensionId $first }
+    Assert-Refused { & $uninstall }
+    Assert-Condition ((Get-Item -LiteralPath $key).GetValue('') -eq 'C:\unrelated\manifest.json') 'Unrelated registration changed'
+    Remove-Item -LiteralPath $key
+    Write-Host 'PASS conflicting registration preserved'
     & $install -ExtensionId $first
     Assert-Registration $first
     Write-Host 'PASS install and registry'
