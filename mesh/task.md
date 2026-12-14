@@ -22,6 +22,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Add combined Linux regression runner; 31/31 checks and go vet passed with SHA-matched source, unprivileged account and writable Go cache.
 - [x] Document private two-device acceptance procedure and evidence requirements (not executed).
 - [x] Review initial native host request/response trust boundary; reject duplicate keys and trailing JSON, verify no peer metadata in aggregate response. 33/33 local regression checks and go vet passed.
-- [ ] Independently review installer trust, distribution integrity and release packaging.
+- [x] Build unsigned Linux/Windows amd64 preview archives and verify SHA-256 and archive payload integrity. Linux native host ran; Windows cross-build only.
+- [ ] Independently review installer trust and add signed release distribution; finish browser, Windows and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.

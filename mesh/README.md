@@ -59,6 +59,9 @@ From mesh, run `python3 -m unittest discover -s tests -p test_native_contract.py
 ## Combined local regression (Linux)
 From mesh, run `bash tests/regression-linux.sh` as a non-root user with Go 1.22+, Node.js 18+, Python 3 and a writable Go build cache. If the default cache has ownership issues, set GOCACHE to an absolute directory owned by the current user rather than using sudo. The runner fails on the first failing group and does not claim Windows, browser, or tunnel acceptance. See `tests/local-regression.md` for the recorded run and `tests/private-peer-acceptance.md` for remaining live-device acceptance.
 
+## Unsigned preview packages
+From the repository root, run `python3 mesh/package-preview.py --out /absolute/path/to/new-preview-directory` with Go and Python installed. Produces separate Windows/Linux amd64 ZIP archives, prebuilt read-only native host, isolated extension and internal/external SHA256SUMS. Follow INSTALL.md for manual registration. No Go installation needed to run the prebuilt host. Checksums are not signatures. This is a development preview, not a release, and no VPN backend is bundled.
+
 ## Acceptance
 - [ ] Build and run tests on Windows and Linux.
 - [ ] Verify two authorized physical devices using official diagnostics.
