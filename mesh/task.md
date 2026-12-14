@@ -44,6 +44,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Add detached-signature verifier with independently pinned Ed25519 public-key fingerprint and exact two-archive manifest. 7/7 new tests passed on Linux; both existing archives verified with a disposable key and altered archive rejected. No official signing or full regression repeated.
 - [x] Write external checksum manifest as canonical ASCII/LF bytes to avoid platform newline translation; full Linux regression 82/82, Go vet, both rebuilt archives and disposable-key signature verification passed. Windows runtime not exercised.
 - [x] Require OpenSSL in both combined regression runners to prevent missing-tool signature test skips. Linux missing-OpenSSL negative check returned BLOCKED (exit 2); full Linux run passed all 82 counted checks without skips and Go vet. Windows prerequisite change not executed.
+- [x] Route both combined regression runners through a strict Python test launcher. Six synthetic subprocess scenarios passed (empty, pass, skip, expected failure, failure, unexpected success). Full regression and Windows execution not repeated for this change.
 - [ ] Execute updated Windows smoke and review reparse-point/ACL behavior on Windows; add signed release distribution; finish browser and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.

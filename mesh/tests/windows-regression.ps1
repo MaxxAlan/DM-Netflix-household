@@ -27,7 +27,7 @@ try {
     try {
         & node --test tests/status.test.mjs
         if ($LASTEXITCODE -ne 0) { throw 'JavaScript tests failed.' }
-        & python -m unittest discover -s tests -p 'test_*.py' -v
+        & python run_python_checks.py
         if ($LASTEXITCODE -ne 0) { throw 'Python tests failed.' }
     } finally { Pop-Location }
     & (Join-Path $PSScriptRoot 'install-windows-smoke.ps1')

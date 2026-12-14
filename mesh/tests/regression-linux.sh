@@ -14,7 +14,7 @@ printf '\n== Native unit tests and vet ==\n'
 printf '\n== JavaScript contracts ==\n'
 node --test "$src/tests/status.test.mjs"
 printf '\n== Python contracts ==\n'
-(cd "$src"; python3 -m unittest discover -s tests -p 'test_*.py' -v)
+(cd "$src"; python3 run_python_checks.py)
 printf '\n== Linux installer smoke ==\n'
 bash "$src/tests/install-linux-smoke.sh"
 printf '\nPASS local regression. Windows runtime, real browser and live VPN tunnel NOT TESTED.\n'
