@@ -91,3 +91,5 @@ The shared PowerShell preflight rejects relative/non-local paths, existing direc
 
 ## Proposed signed distribution handoff
 See `tests/signing-handoff.md` for an owner-reviewed detached signature procedure and four local synthetic checks. No official signing key or signed preview has been published. The current packages remain unsigned.
+
+The optional `verify_signed_preview.py` verifies a detached manifest signature against an independently trusted Ed25519 public-key fingerprint and validates both archives. Requires Python 3 and a trusted OpenSSL installation on PATH. See `tests/signing-handoff.md`. Current previews remain unsigned for official distribution.

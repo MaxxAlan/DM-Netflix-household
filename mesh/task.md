@@ -41,6 +41,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Verify same-environment preview reproducibility across two source paths at 26dabd8; both ZIP pairs byte-identical and all four checksums passed. See tests/reproducible-preview-26dabd8.md.
 - [x] Exercise proposed detached Ed25519 manifest signing with synthetic payload and temporary keys (4/4 checks passed); document owner-controlled signing handoff. Official signing remains pending.
 - [x] Exercise detached signing and independent verification on both existing actual unsigned preview archives using a disposable key; valid signature, both archives, and negative tampering checks passed. Official signing remains pending.
+- [x] Add detached-signature verifier with independently pinned Ed25519 public-key fingerprint and exact two-archive manifest. 7/7 new tests passed on Linux; both existing archives verified with a disposable key and altered archive rejected. No official signing or full regression repeated.
 - [ ] Execute updated Windows smoke and review reparse-point/ACL behavior on Windows; add signed release distribution; finish browser and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.
