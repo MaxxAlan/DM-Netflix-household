@@ -56,6 +56,9 @@ The script uses a temporary Chromium profile and native messaging manifest; it c
 ## Native response contract tests
 From mesh, run `python3 -m unittest discover -s tests -p test_native_contract.py -v`. The six tests exercise the strict browser acceptance response validator using synthetic data. The browser smoke additionally requires an explicit Chrome API response before checking UI text; a timeout or permission error cannot count as successful native host registration. The browser integration itself remains unverified.
 
+## Combined local regression (Linux)
+From mesh, run `bash tests/regression-linux.sh` as a non-root user with Go 1.22+, Node.js 18+, Python 3 and a writable Go build cache. If the default cache has ownership issues, set GOCACHE to an absolute directory owned by the current user rather than using sudo. The runner fails on the first failing group and does not claim Windows, browser, or tunnel acceptance. See `tests/local-regression.md` for the recorded run and `tests/private-peer-acceptance.md` for remaining live-device acceptance.
+
 ## Acceptance
 - [ ] Build and run tests on Windows and Linux.
 - [ ] Verify two authorized physical devices using official diagnostics.
