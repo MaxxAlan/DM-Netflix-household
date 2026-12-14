@@ -9,7 +9,7 @@ import (
 )
 
 func TestSummary(t *testing.T) {
- data:=[]byte(`{"BackendState":"Running","TailscaleIPs":["100.64.0.1"],"Self":{},"Peer":{"a":{"Online":true,"Active":true,"CurAddr":"127.0.0.1:1"},"b":{"Online":true,"Active":true},"c":{"Online":true},"d":{},"e":null}}`)
+ data:=[]byte(`{"BackendState":"Running","TailscaleIPs":["100.64.0.1"],"Self":{},"Peer":{"a":{"Online":true,"Active":true,"CurAddr":"192.0.2.1:1"},"b":{"Online":true,"Active":true},"c":{"Online":true},"d":{},"e":null}}`)
  got:=summarize(data)
  if !got.OK || got.Peers!=4 || got.Online!=3 || got.ActiveDirect!=1 || got.UnknownPath!=2 {t.Fatalf("unexpected summary: %+v",got)}
 }
@@ -51,7 +51,7 @@ func TestInvalidAddress(t *testing.T){
  }
 }
 func TestInvalidEndpoint(t *testing.T){
- data:=[]byte(`{"BackendState":"Running","TailscaleIPs":["100.64.0.1"],"Self":{},"Peer":{"a":{"Online":true,"Active":true,"CurAddr":"garbage"},"b":{"Online":true,"Active":true,"CurAddr":"[::1]:1234"}}}`)
+ data:=[]byte(`{"BackendState":"Running","TailscaleIPs":["100.64.0.1"],"Self":{},"Peer":{"a":{"Online":true,"Active":true,"CurAddr":"garbage"},"b":{"Online":true,"Active":true,"CurAddr":"[2001:db8::1]:1234"}}}`)
  got:=summarize(data)
  if got.ActiveDirect!=1 || got.UnknownPath!=1 {t.Fatal(got)}
 }
@@ -110,5 +110,22 @@ func TestResponseDoesNotExposePeerMetadata(t *testing.T){
  }
  for _,secret:=range []string{"private-device","private-key","192.0.2.1","private.example","100.64.0.1"} {
   if bytes.Contains(out,[]byte(secret)) {t.Fatalf("metadata leaked: %s",secret)}
+ }
+}
+
+func TestNonRoutableStatusAddresses(t *testing.T){
+ for _,addr:=range []string{"127.0.0.1", "::1", "169.254.1.1", "fe80::1", "224.0.0.1", "ff02::1", "255.255.255.255"} {
+  if validAddress([]string{addr}) {t.Fatalf("accepted unsuitable VPN address %q",addr)}
+ }
+ for _,addr:=range []string{"100.64.0.1", "fd7a:115c:a1e0::1", "192.168.1.10"} {
+  if !validAddress([]string{addr}) {t.Fatalf("rejected unicast address %q",addr)}
+ }
+}
+func TestNonRoutableDirectEndpoints(t *testing.T){
+ for _,addr:=range []string{"127.0.0.1:1234", "[::1]:1234", "169.254.1.1:1234", "[ff02::1]:1234", "0.0.0.0:1234"} {
+  if validEndpoint(addr) {t.Fatalf("accepted unsuitable direct endpoint %q",addr)}
+ }
+ for _,addr:=range []string{"192.168.1.2:1234", "[2001:db8::1]:1234"} {
+  if !validEndpoint(addr) {t.Fatalf("rejected unicast endpoint %q",addr)}
  }
 }

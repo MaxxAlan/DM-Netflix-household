@@ -53,14 +53,14 @@ func (b *boundedOutput) Write(p []byte) (int,error) {
 func validAddress(values []string) bool {
  for _,value:=range values {
   addr,err:=netip.ParseAddr(value)
-  if err==nil && addr.IsValid() && !addr.IsUnspecified() {return true}
+  if err==nil && addr.IsValid() && addr.IsGlobalUnicast() {return true}
  }
  return false
 }
 
 func validEndpoint(value string) bool {
  endpoint,err:=netip.ParseAddrPort(value)
- return err==nil && endpoint.Port()!=0 && !endpoint.Addr().IsUnspecified()
+ return err==nil && endpoint.Port()!=0 && endpoint.Addr().IsGlobalUnicast()
 }
 
 func summarize(data []byte) response {
@@ -70,7 +70,7 @@ func summarize(data []byte) response {
  }
  switch s.BackendState {
  case "Running":
-  if s.Self==nil || !validAddress(s.TailscaleIPs) {return response{State:"unknown",Error:"VPN interface not confirmed"}}
+  if s.Self==nil || !validAddress(s.TailscaleIPs) {return response{State:"unknown",Error:"VPN address not confirmed"}}
  case "Stopped","NeedsLogin","NeedsMachineAuth","Starting","NoState":
   return response{OK:true,State:s.BackendState}
  default:

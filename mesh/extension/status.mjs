@@ -9,10 +9,16 @@ export function formatStatus(value) {
   if (online > peers || activeDirect + unknownPath !== online) return 'Không xác nhận được VPN.';
   if (inactiveStates.has(state) && peers === 0) return 'VPN chưa hoạt động: ' + state;
   if (state !== 'Running') return 'Không xác nhận được VPN.';
+  const health = peers === 0 ? 'Chưa có peer được báo cáo'
+    : online === 0 ? 'Không có peer online'
+    : activeDirect === 0 ? 'Có peer online, chưa xác định đường truyền trực tiếp'
+    : 'Có đường truyền trực tiếp do backend báo cáo';
   return [
     'Backend: Running (chưa xác minh tunnel)',
+    'Trạng thái: ' + health,
     'Peers: ' + peers,
     'Online: ' + online,
+    'Offline: ' + (peers - online),
     'Direct (backend báo cáo): ' + activeDirect,
     'Chưa xác định (online): ' + unknownPath
   ].join('\n');

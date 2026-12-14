@@ -19,3 +19,17 @@ test('only a status request is sent', async () => {
 });
 test('native host rejection fails closed', async () => assert.match(await requestStatus(() => Promise.reject(new Error('missing'))), /Không kết nối/));
 test('timeout fails closed', async () => assert.match(await requestStatus(() => new Promise(() => {}), 5), /hết thời gian/));
+
+test('no registered peers is distinct from offline peers', () => {
+  assert.match(formatStatus({...running,peers:0,online:0,activeDirect:0,unknownPath:0}), /Chưa có peer được báo cáo/);
+  const offline = formatStatus({...running,online:0,activeDirect:0,unknownPath:0});
+  assert.match(offline, /Không có peer online/);
+  assert.match(offline, /Offline: 3/);
+});
+test('reported direct and unknown paths remain unverified', () => {
+  const unknown = formatStatus({...running,activeDirect:0,unknownPath:2});
+  assert.match(unknown, /chưa xác định đường truyền trực tiếp/);
+  assert.match(unknown, /chưa xác minh tunnel/);
+  assert.match(formatStatus(running), /Có đường truyền trực tiếp do backend báo cáo/);
+  assert.match(formatStatus(running), /Offline: 1/);
+});

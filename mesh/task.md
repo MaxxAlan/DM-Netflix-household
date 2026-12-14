@@ -25,6 +25,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Build unsigned Linux/Windows amd64 preview archives and verify SHA-256 and archive payload integrity. Linux native host ran; Windows cross-build only.
 - [x] Add independent preview archive verifier and run 8/8 synthetic archive unit tests locally. No extraction or execution. Trusted digest required; no signature implied.
 - [x] Integrate archive verifier into staging before publication and all Python unit tests into Linux regression; 41/41 local checks and Go vet passed. Both rebuilt Linux/Windows preview archives passed verification.
+- [x] Distinguish reported peer health states, count offline peers, and conservatively exclude non-global-unicast addresses from reported direct path estimates. Local regression 45/45, go vet passed; backend unknown.
 - [ ] Independently review installer trust and add signed release distribution; finish browser, Windows and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.
