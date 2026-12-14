@@ -35,6 +35,9 @@ Both scripts build and test the host before registration, with no elevation requ
 On Windows register the manifest path as the default value of HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.dm.private_mesh. On Linux save it under ~/.config/google-chrome/NativeMessagingHosts/com.dm.private_mesh.json. JSON-escape Windows paths. No wildcard origins.
 5. Click refresh in the new extension. Disconnect with the official client and verify the display no longer reports Running.
 
+## Linux installer smoke test
+Run `bash tests/install-linux-smoke.sh` from mesh as a non-root user with Go and Python 3 available. It uses temporary XDG directories, checks manifest permissions, registration, framed native host response, reinstall and uninstall. It does not require a live VPN and does not verify a tunnel or Chrome itself.
+
 ## Acceptance
 - [ ] Build and run tests on Windows and Linux.
 - [ ] Verify two authorized physical devices using official diagnostics.

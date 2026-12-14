@@ -8,7 +8,8 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Harden status output limit, validate reported IP/endpoint and reject malformed responses.
 - [x] Run 11 native unit tests and go vet on Linux (Go 1.23.2); build Linux amd64 and cross-build Windows amd64.
 - [ ] Run native unit tests and executable on physical Windows device; clean checkout verification remains pending.
-- [ ] Exercise installer, repeat install, uninstall, malformed extension ID on both OSes.
+- [x] Linux installer smoke: 7/7 checks passed as unprivileged user in isolated temporary directories (Go 1.23.2). Native backend state was unknown, not connected.
+- [ ] Windows installer, repeat install, uninstall and malformed ID acceptance on Windows.
 - [ ] Confirm absent backend/native host and stopped/login states.
 - [ ] Validate two explicitly authorized physical devices with official client diagnostics.
 - [ ] Measure direct vs relayed private traffic, latency and throughput; report measured values only.
