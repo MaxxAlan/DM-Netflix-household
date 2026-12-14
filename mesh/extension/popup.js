@@ -1,23 +1,13 @@
+import { requestStatus } from './status.mjs';
+
 const output = document.getElementById('status');
 const button = document.getElementById('refresh');
 async function refresh() {
+  if (button.disabled) return;
   button.disabled = true;
   output.textContent = 'Đang kiểm tra…';
   try {
-    const result = await chrome.runtime.sendNativeMessage('com.dm.private_mesh', {op:'status'});
-    if (!result || result.ok !== true) {
-      output.textContent = result?.error || 'Không xác nhận được VPN.';
-      return;
-    }
-    output.textContent = [
-      'Backend: ' + result.state,
-      'Peers: ' + result.peers,
-      'Online: ' + result.online,
-      'Direct (active, reported): ' + result.activeDirect,
-      'Chưa xác định (online): ' + result.unknownPath
-    ].join('\n');
-  } catch {
-    output.textContent = 'Không kết nối được native host. Kiểm tra cài đặt.';
+    output.textContent = await requestStatus((host, message) => chrome.runtime.sendNativeMessage(host, message));
   } finally {
     button.disabled = false;
   }

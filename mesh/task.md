@@ -10,7 +10,8 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [ ] Run native unit tests and executable on physical Windows device; clean checkout verification remains pending.
 - [x] Linux installer smoke: 7/7 checks passed as unprivileged user in isolated temporary directories (Go 1.23.2). Native backend state was unknown, not connected.
 - [ ] Windows installer, repeat install, uninstall and malformed ID acceptance on Windows.
-- [ ] Confirm absent backend/native host and stopped/login states.
+- [x] Validate UI responses and add 8-second timeout; 7/7 Node.js unit tests pass with mocked native messaging.
+- [ ] Confirm absent backend/native host and stopped/login states with real Chrome and native backend.
 - [ ] Validate two explicitly authorized physical devices with official client diagnostics.
 - [ ] Measure direct vs relayed private traffic, latency and throughput; report measured values only.
 - [ ] Review native host trust boundary and release packaging.
