@@ -9,6 +9,8 @@ import subprocess
 import tempfile
 import zipfile
 
+from verify_preview import verify
+
 ROOT = Path(__file__).resolve().parent
 EXT_FILES = ('manifest.json', 'popup.html', 'popup.js', 'status.mjs')
 TARGETS = ('linux', 'windows')
@@ -71,7 +73,9 @@ def main():
             package = {**files, f'bin/{exe}': binary.read_bytes(),
                        'preview.json': (json.dumps(metadata, indent=2) + '\n').encode(),
                        'INSTALL.md': (ROOT / 'preview-install.md').read_bytes()}
-            archive(stage / f'dm-private-mesh-{target}-amd64.zip', package)
+            candidate = stage / f'dm-private-mesh-{target}-amd64.zip'
+            archive(candidate, package)
+            verify(candidate, digest(candidate.read_bytes()), target)
         sums = ''.join(f'{digest(p.read_bytes())}  {p.name}\n' for p in sorted(stage.glob('*.zip')))
         (stage / 'SHA256SUMS').write_text(sums, encoding='ascii')
         # Refuse an existing destination; no replacement of published builds.
