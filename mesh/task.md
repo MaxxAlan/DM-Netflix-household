@@ -17,7 +17,8 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Add strict native response assertions to Chromium smoke and verify 6/6 Python contract tests locally (mocked results, not a real browser).
 - [ ] Execute browser smoke: container Chromium 144 did not load the unpacked extension (ERR_BLOCKED_BY_CLIENT); earlier launch attempts timed out. No browser integration PASS.
 - [ ] Confirm stopped/login states with real Chrome and native backend.
-- [ ] Validate two explicitly authorized physical devices with official client diagnostics.
+- [x] Add opt-in private peer diagnostic CLI; 7/7 new Python unit tests passed locally against mocks and missing-client CLI returned BLOCKED (exit 2).
+- [ ] Execute the diagnostic on two explicitly authorized physical devices; verify encrypted tunnel/application connectivity separately.
 - [ ] Measure direct vs relayed private traffic, latency and throughput; report measured values only.
 - [x] Add combined Linux regression runner; 31/31 checks and go vet passed with SHA-matched source, unprivileged account and writable Go cache.
 - [x] Document private two-device acceptance procedure and evidence requirements (not executed).
