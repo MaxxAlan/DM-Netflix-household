@@ -38,3 +38,43 @@ export async function requestStatus(send, timeoutMs = 8000) {
     clearTimeout(timer);
   }
 }
+
+// A backend snapshot is not a live tunnel. Expire it without polling.
+export function createStatusView({read, render, setBusy, ttlMs = 30000,
+  schedule = setTimeout, cancel = clearTimeout, now = Date.now}) {
+  let timer, sampledAt = null, busy = false, disposed = false;
+  const clearExpiry = () => {
+    if (timer !== undefined) cancel(timer);
+    timer = undefined;
+    sampledAt = null;
+  };
+  function expireIfStale() {
+    if (disposed || sampledAt === null || now() - sampledAt < ttlMs) return;
+    clearExpiry();
+    render('Dữ liệu đã hết hạn. Hãy kiểm tra lại kết nối.');
+  }
+  async function refresh() {
+    if (busy || disposed) return;
+    busy = true;
+    clearExpiry();
+    setBusy(true);
+    render('Đang kiểm tra…');
+    try {
+      let text;
+      try { text = await read(); }
+      catch { text = 'Không xác nhận được VPN.'; }
+      if (disposed) return;
+      render(text);
+      sampledAt = now();
+      timer = schedule(expireIfStale, ttlMs);
+    } finally {
+      busy = false;
+      if (!disposed) setBusy(false);
+    }
+  }
+  function dispose() {
+    disposed = true;
+    clearExpiry();
+  }
+  return {refresh, expireIfStale, dispose};
+}

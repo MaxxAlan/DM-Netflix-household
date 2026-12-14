@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatStatus, requestStatus } from '../extension/status.mjs';
+import { createStatusView, formatStatus, requestStatus } from '../extension/status.mjs';
 
 const running = {ok:true,state:'Running',peers:3,online:2,activeDirect:1,unknownPath:1};
 const stopped = {ok:true,state:'Stopped',peers:0,online:0,activeDirect:0,unknownPath:0};
@@ -32,4 +32,58 @@ test('reported direct and unknown paths remain unverified', () => {
   assert.match(unknown, /chưa xác minh tunnel/);
   assert.match(formatStatus(running), /Có đường truyền trực tiếp do backend báo cáo/);
   assert.match(formatStatus(running), /Offline: 1/);
+});
+
+function viewFixture(read) {
+  let clock = 0, sequence = 0;
+  const timers = new Map(), messages = [], busy = [];
+  const view = createStatusView({read, render: text => messages.push(text), setBusy: value => busy.push(value),
+    now: () => clock, schedule: fn => { timers.set(++sequence, fn); return sequence; }, cancel: id => timers.delete(id)});
+  return {view, messages, busy, timers, advance: ms => { clock += ms; }};
+}
+test('status snapshots expire and are not refreshed automatically', async () => {
+  let calls = 0;
+  const f = viewFixture(async () => { calls++; return 'snapshot'; });
+  await f.view.refresh();
+  f.advance(29999);
+  f.view.expireIfStale();
+  assert.equal(f.messages.at(-1), 'snapshot');
+  f.advance(1);
+  [...f.timers.values()][0]();
+  assert.match(f.messages.at(-1), /hết hạn/);
+  assert.equal(calls, 1);
+  assert.equal(f.timers.size, 0);
+});
+test('refresh clears old expiry and prevents overlapping reads', async () => {
+  let resolve, calls = 0;
+  const f = viewFixture(() => { calls++; return new Promise(r => { resolve = r; }); });
+  const pending = f.view.refresh();
+  await f.view.refresh();
+  assert.equal(calls, 1);
+  resolve('first'); await pending;
+  f.advance(10000);
+  const next = f.view.refresh();
+  assert.equal(f.timers.size, 0);
+  resolve('second'); await next;
+  f.advance(20000); f.view.expireIfStale();
+  assert.equal(f.messages.at(-1), 'second');
+  assert.deepEqual(f.busy, [true,false,true,false]);
+});
+test('disposed view ignores pending responses and cancels expiry', async () => {
+  let resolve;
+  const f = viewFixture(() => new Promise(r => { resolve = r; }));
+  const pending = f.view.refresh();
+  f.view.dispose();
+  resolve('late'); await pending;
+  await f.view.refresh();
+  assert.deepEqual(f.messages, ['Đang kiểm tra…']);
+  assert.equal(f.timers.size, 0);
+});
+test('failed refresh replaces previous snapshot', async () => {
+  let calls = 0;
+  const f = viewFixture(async () => { if (++calls > 1) throw Error('offline'); return 'snapshot'; });
+  await f.view.refresh();
+  await f.view.refresh();
+  assert.equal(f.messages.at(-1), 'Không xác nhận được VPN.');
+  assert.deepEqual(f.busy, [true,false,true,false]);
 });
