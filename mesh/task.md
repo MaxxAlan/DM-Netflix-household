@@ -35,6 +35,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [x] Author Windows path/registration preflight and add three negative smoke scenarios (relative path, non-directory target, conflicting registration). Static review only.
 - [x] Harden preview verifier against ambiguous JSON and oversized metadata; 12/12 verifier unit tests passed on Linux. Full regression and rebuilt package verification not repeated in this change.
 - [x] Re-run full Linux regression and rebuild both unsigned previews at cc7dc4e; 72/72 checks, Go vet and 2/2 archive verification passed. See tests/regression-cc7dc4e.md.
+- [x] Add executable-header architecture sanity checks (ELF64/PE32+ x86-64); 15/15 verifier tests and verification of 2 existing preview archives passed locally. No runtime acceptance or full regression repeated.
 - [ ] Execute updated Windows smoke and review reparse-point/ACL behavior on Windows; add signed release distribution; finish browser and live tunnel acceptance.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.

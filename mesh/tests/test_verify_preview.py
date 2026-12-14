@@ -9,12 +9,29 @@ import zipfile
 from verify_preview import MAX_JSON, verify
 
 
+def elf_header():
+    data = bytearray(64)
+    data[:7] = b'\x7fELF\x02\x01\x01'
+    data[16:20] = b'\x02\x00\x3e\x00'
+    return bytes(data)
+
+
+def pe_header():
+    data = bytearray(128)
+    data[:2] = b'MZ'
+    data[60:64] = (64).to_bytes(4, 'little')
+    data[64:70] = b'PE\x00\x00\x64\x86'
+    data[88:90] = b'\x0b\x02'
+    return bytes(data)
+
+
 class VerifyTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.path = Path(self.tmp.name) / 'preview.zip'
         self.files = {name: b'sample' for name in ('extension/popup.html', 'extension/popup.js', 'extension/status.mjs', 'INSTALL.md', 'bin/dm-private-mesh-host')}
+        self.files['bin/dm-private-mesh-host'] = elf_header()
         self.files['extension/manifest.json'] = json.dumps({'manifest_version': 3, 'name': 'DM Private Mesh Monitor', 'version': '0.1.0', 'description': 'preview', 'permissions': ['nativeMessaging'], 'action': {'default_popup': 'popup.html'}}).encode()
         self.files['preview.json'] = json.dumps({'kind': 'unsigned preview', 'target': 'linux', 'architecture': 'amd64', 'backend': 'separately installed Tailscale', 'vpn_tunnel_verified': False}).encode()
 
@@ -90,6 +107,29 @@ class VerifyTests(unittest.TestCase):
             self.files['extension/manifest.json'] = data
             with self.assertRaises(ValueError):
                 verify(self.path, self.archive(), 'linux')
+
+    def test_linux_wrong_architecture(self):
+        self.files['bin/dm-private-mesh-host'] = elf_header()[:18] + b'\xb7\x00' + elf_header()[20:]
+        with self.assertRaisesRegex(ValueError, 'ELF64'):
+            verify(self.path, self.archive(), 'linux')
+
+    def test_linux_nonbinary(self):
+        self.files['bin/dm-private-mesh-host'] = b'not an executable'
+        with self.assertRaisesRegex(ValueError, 'ELF64'):
+            verify(self.path, self.archive(), 'linux')
+
+    def test_windows_header_and_wrong_architecture(self):
+        del self.files['bin/dm-private-mesh-host']
+        metadata = json.loads(self.files['preview.json'])
+        metadata['target'] = 'windows'
+        self.files['preview.json'] = json.dumps(metadata).encode()
+        name = 'bin/dm-private-mesh-host.exe'
+        self.files[name] = pe_header()
+        verify(self.path, self.archive(), 'windows')
+        for data in (pe_header()[:68] + b'\x64\xaa' + pe_header()[70:], elf_header(), b'MZ'):
+            self.files[name] = data
+            with self.assertRaisesRegex(ValueError, 'PE32'):
+                verify(self.path, self.archive(), 'windows')
 
 
 if __name__ == '__main__':

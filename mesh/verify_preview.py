@@ -34,6 +34,22 @@ def read_json(z, name):
     return value
 
 
+def check_binary_header(data, target):
+    # Basic architecture and format sanity, not executable authenticity or validation.
+    if target == 'linux':
+        if (len(data) < 64 or data[:7] != b'\x7fELF\x02\x01\x01'
+                or int.from_bytes(data[16:18], 'little') not in (2, 3)
+                or int.from_bytes(data[18:20], 'little') != 62):
+            raise ValueError('Expected ELF64 x86-64 executable')
+    else:
+        offset = int.from_bytes(data[60:64], 'little') if len(data) >= 64 else 0
+        if (data[:2] != b'MZ' or offset < 64 or offset + 26 > len(data)
+                or data[offset:offset+4] != b'PE\x00\x00'
+                or int.from_bytes(data[offset+4:offset+6], 'little') != 0x8664
+                or int.from_bytes(data[offset+24:offset+26], 'little') != 0x20b):
+            raise ValueError('Expected PE32+ x86-64 executable')
+
+
 def verify(path, expected, target):
     if target not in ('linux', 'windows') or not re.fullmatch(r'[0-9a-fA-F]{64}', expected):
         raise ValueError('Invalid target or trusted SHA-256')
@@ -70,6 +86,7 @@ def verify(path, expected, target):
         if metadata != {'kind': 'unsigned preview', 'target': target, 'architecture': 'amd64',
                         'backend': 'separately installed Tailscale', 'vpn_tunnel_verified': False} or metadata.get('vpn_tunnel_verified') is not False:
             raise ValueError('Unexpected preview metadata')
+        check_binary_header(z.read(binary), target)
 
 
 def main():
