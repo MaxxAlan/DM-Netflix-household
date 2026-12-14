@@ -21,6 +21,7 @@ Scope: authorized private device connectivity; no public exit nodes, browser cre
 - [ ] Measure direct vs relayed private traffic, latency and throughput; report measured values only.
 - [x] Add combined Linux regression runner; 31/31 checks and go vet passed with SHA-matched source, unprivileged account and writable Go cache.
 - [x] Document private two-device acceptance procedure and evidence requirements (not executed).
-- [ ] Review native host trust boundary and release packaging.
+- [x] Review initial native host request/response trust boundary; reject duplicate keys and trailing JSON, verify no peer metadata in aggregate response. 33/33 local regression checks and go vet passed.
+- [ ] Independently review installer trust, distribution integrity and release packaging.
 
 Current backend: separately installed Tailscale client, manually enrolled. Not a standalone VPN implementation.

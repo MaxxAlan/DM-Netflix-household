@@ -115,16 +115,25 @@ func status() response {
  return response{State:"unknown",Error:"Tailscale client not installed"}
 }
 
+// Accept exactly one JSON object member; duplicate keys and trailing values fail closed.
+func isStatusRequest(body []byte) bool {
+ decoder:=json.NewDecoder(bytes.NewReader(body))
+ for _,want:=range []json.Token{json.Delim('{'),"op","status",json.Delim('}')} {
+  got,err:=decoder.Token()
+  if err!=nil || got!=want {return false}
+ }
+ _,err:=decoder.Token()
+ return err==io.EOF
+}
+
 func serve(r io.Reader,w io.Writer,readStatus func() response) error {
  var n uint32
  if err:=binary.Read(r,binary.NativeEndian,&n);err!=nil {return err}
  if n==0 || n>4096 {return errors.New("invalid request size")}
  body:=make([]byte,int(n))
  if _,err:=io.ReadFull(r,body);err!=nil {return err}
- var req map[string]json.RawMessage
- var op string
  out:=response{State:"unknown",Error:"Unsupported request"}
- if json.Unmarshal(body,&req)==nil && len(req)==1 && json.Unmarshal(req["op"],&op)==nil && op=="status" {
+ if isStatusRequest(body) {
   out=readStatus()
  }
  data,err:=json.Marshal(out)

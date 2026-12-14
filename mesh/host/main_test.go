@@ -76,3 +76,39 @@ func TestMalformedStatus(t *testing.T){
   if summarize([]byte(data)).OK {t.Fatalf("accepted %q",data)}
  }
 }
+
+func TestStrictStatusRequest(t *testing.T){
+ for _,tc:=range []struct{payload string;allowed bool}{
+  {` { "op" : "status" } `,true},
+  {`{"op":"exec","op":"status"}`,false},
+  {`{"op":"status","op":"status"}`,false},
+  {`{"op":"status","extra":null}`,false},
+  {`{"op":"status"}{}`,false},
+  {`{"op":"status"}garbage`,false},
+  {`{"op":["status"]}`,false},
+  {`{"OP":"status"}`,false},
+  {`{"op":"status"`,false},
+  {`null`,false},
+ }{
+  var in,out bytes.Buffer
+  binary.Write(&in,binary.NativeEndian,uint32(len(tc.payload)))
+  in.WriteString(tc.payload)
+  called:=false
+  err:=serve(&in,&out,func()response{called=true;return response{OK:true,State:"Stopped"}})
+  if err!=nil || called!=tc.allowed {t.Fatalf("request %q: %v, called=%v",tc.payload,err,called)}
+ }
+}
+
+func TestResponseDoesNotExposePeerMetadata(t *testing.T){
+ data:=[]byte(`{"BackendState":"Running","TailscaleIPs":["100.64.0.1"],"Self":{"HostName":"private-device"},"Peer":{"private-key":{"Online":true,"Active":true,"CurAddr":"192.0.2.1:1234","DNSName":"private.example"}}}`)
+ out,err:=json.Marshal(summarize(data))
+ if err!=nil {t.Fatal(err)}
+ var fields map[string]json.RawMessage
+ if json.Unmarshal(out,&fields)!=nil || len(fields)!=6 {t.Fatalf("unexpected fields: %s",out)}
+ for _,key:=range []string{"ok","state","peers","online","activeDirect","unknownPath"} {
+  if _,exists:=fields[key];!exists {t.Fatalf("missing %s",key)}
+ }
+ for _,secret:=range []string{"private-device","private-key","192.0.2.1","private.example","100.64.0.1"} {
+  if bytes.Contains(out,[]byte(secret)) {t.Fatalf("metadata leaked: %s",secret)}
+ }
+}
