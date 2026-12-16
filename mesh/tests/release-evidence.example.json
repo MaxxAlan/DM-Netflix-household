@@ -1,0 +1,41 @@
+{
+  "commit": "REPLACE_WITH_FULL_COMMIT_SHA",
+  "checks": {
+    "linux_regression": {
+      "state": "NOT_RUN",
+      "evidence": ""
+    },
+    "windows_runtime": {
+      "state": "NOT_RUN",
+      "evidence": ""
+    },
+    "browser_integration": {
+      "state": "NOT_RUN",
+      "evidence": ""
+    },
+    "private_peer_reachability": {
+      "state": "NOT_RUN",
+      "evidence": ""
+    },
+    "access_controls": {
+      "state": "NOT_RUN",
+      "evidence": ""
+    },
+    "reconnect": {
+      "state": "NOT_RUN",
+      "evidence": ""
+    },
+    "performance_measurement": {
+      "state": "NOT_RUN",
+      "evidence": ""
+    },
+    "installer_review": {
+      "state": "NOT_RUN",
+      "evidence": ""
+    },
+    "signed_distribution": {
+      "state": "NOT_RUN",
+      "evidence": ""
+    }
+  }
+}

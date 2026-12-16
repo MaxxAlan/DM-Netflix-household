@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "DM Private Mesh Monitor",
+  "version": "0.1.0",
+  "description": "Read local authorized mesh VPN status.",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
